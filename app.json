@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Gloria",
+    "slug": "gloria",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#6B3F2A"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.gloria.music",
+      "infoPlist": {
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+    "android": {
+      "package": "com.gloria.music",
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_AUDIO"
+      ]
+    },
+    "plugins": [
+      ["expo-av", { "microphonePermission": false }],
+      ["expo-media-library", {
+        "photosPermission": false,
+        "savePhotosPermission": false,
+        "isAccessMediaLocationEnabled": true
+      }]
+    ]
+  }
+}
