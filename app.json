@@ -7,29 +7,38 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "backgroundColor": "#6B3F2A"
+      "backgroundColor": "#6B3F2A",
+      "image": "./assets/splash.png",
+      "resizeMode": "contain"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.gloria.music",
       "infoPlist": {
-        "UIBackgroundModes": ["audio"]
+        "UIBackgroundModes": [
+          "audio"
+        ]
       }
     },
     "android": {
       "package": "com.gloria.music",
       "permissions": [
         "READ_EXTERNAL_STORAGE",
-        "READ_MEDIA_AUDIO"
-      ]
+        "READ_MEDIA_AUDIO",
+        "FOREGROUND_SERVICE"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#6B3F2A"
+      }
     },
     "plugins": [
-      ["expo-av", { "microphonePermission": false }],
-      ["expo-media-library", {
-        "photosPermission": false,
-        "savePhotosPermission": false,
-        "isAccessMediaLocationEnabled": true
-      }]
+      [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }
