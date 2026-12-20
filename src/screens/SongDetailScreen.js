@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, SafeAreaView, Dimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, SafeAreaView } from 'react-native';
 import Slider from '@react-native-community/slider';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { COLORS, SPACING, RADIUS } from '../utils/theme';
+import { COLORS, SPACING, RADIUS, CATEGORY_STYLE } from '../utils/theme';
 import { usePlayer } from '../store/PlayerContext';
 import { useLibrary } from '../store/LibraryContext';
-
-const { width } = Dimensions.get('window');
+import { openExternal } from '../services/links';
 
 function formatTime(ms) {
   const s = Math.floor((ms || 0) / 1000);
@@ -19,164 +16,147 @@ function formatTime(ms) {
 
 export default function SongDetailScreen() {
   const navigation = useNavigation();
-  const route = useRoute();
-  const { songId } = route.params;
+  const { songId } = useRoute().params;
   const { songs, toggleFavorite } = useLibrary();
-  const { currentSong, isPlaying, position, duration, togglePlay, seekTo, skipForward, skipBackward, playNext, playPrevious } = usePlayer();
+  const {
+    currentSong, isPlaying, isLoading, position, duration, shuffle, repeat,
+    togglePlay, seekTo, skipForward, skipBackward, playNext, playPrevious, toggleShuffle, cycleRepeat,
+  } = usePlayer();
   const [showLyrics, setShowLyrics] = useState(false);
 
   const song = songs.find(s => s.id === songId) || currentSong;
   if (!song) return null;
+  const cat = CATEGORY_STYLE[song.category] || CATEGORY_STYLE.autre;
+  const inLibrary = !!songs.find(s => s.id === song.id);
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Top bar */}
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-down" size={28} color={COLORS.white} />
-        </TouchableOpacity>
-        <Text style={styles.topLabel}>EN COURS</Text>
-        <TouchableOpacity onPress={() => {}}>
-          <Ionicons name="ellipsis-horizontal" size={22} color={COLORS.white} />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Art */}
-        <View style={styles.artContainer}>
-          <View style={styles.art}>
-            <Text style={styles.artEmoji}>✝</Text>
-          </View>
-        </View>
-
-        {/* Song info */}
-        <View style={styles.infoRow}>
-          <View style={styles.infoText}>
-            <Text style={styles.songTitle}>{song.title}</Text>
-            <Text style={styles.songArtist}>{song.artist || song.category || '—'}</Text>
-          </View>
-          <TouchableOpacity onPress={() => toggleFavorite(song.id)}>
-            <Ionicons
-              name={song.favorite ? 'heart' : 'heart-outline'}
-              size={26}
-              color={song.favorite ? '#FF6B6B' : 'rgba(255,255,255,0.6)'}
-            />
+    <LinearGradient colors={[cat.color, COLORS.primaryDark, '#16060A']} locations={[0, 0.55, 1]} style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <View style={styles.topBar}>
+          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Ionicons name="chevron-down" size={30} color={COLORS.white} />
+          </TouchableOpacity>
+          <Text style={styles.topLabel}>EN COURS DE LECTURE</Text>
+          <TouchableOpacity onPress={() => openExternal('google', song.title)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Ionicons name="search" size={22} color={COLORS.white} />
           </TouchableOpacity>
         </View>
 
-        {/* Slider */}
-        <View style={styles.sliderContainer}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {!showLyrics && (
+            <View style={styles.artWrap}>
+              <View style={[styles.art, { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
+                <View style={styles.artInner}>
+                  <Ionicons name={cat.icon} size={34} color={COLORS.gold} />
+                  <Text style={styles.cross}>✝</Text>
+                  <Text style={styles.artLabel}>{cat.label.toUpperCase()}</Text>
+                </View>
+              </View>
+            </View>
+          )}
+
+          <View style={styles.infoRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.title} numberOfLines={2}>{song.title}</Text>
+              <Text style={styles.artist}>{song.artist || cat.label}</Text>
+            </View>
+            {inLibrary && (
+              <TouchableOpacity onPress={() => toggleFavorite(song.id)}>
+                <Ionicons name={song.favorite ? 'heart' : 'heart-outline'} size={28} color={song.favorite ? '#FF6B6B' : COLORS.white} />
+              </TouchableOpacity>
+            )}
+          </View>
+
           <Slider
-            style={{ width: '100%', height: 40 }}
+            style={{ marginTop: 18 }}
             minimumValue={0}
             maximumValue={duration || 1}
             value={position}
             onSlidingComplete={seekTo}
-            minimumTrackTintColor="rgba(255,255,255,0.9)"
-            maximumTrackTintColor="rgba(255,255,255,0.3)"
-            thumbTintColor={COLORS.white}
+            minimumTrackTintColor={COLORS.gold}
+            maximumTrackTintColor="rgba(255,255,255,0.25)"
+            thumbTintColor={COLORS.gold}
           />
           <View style={styles.timeRow}>
-            <Text style={styles.timeText}>{formatTime(position)}</Text>
-            <Text style={styles.timeText}>{formatTime(duration)}</Text>
+            <Text style={styles.time}>{formatTime(position)}</Text>
+            <Text style={styles.time}>{formatTime(duration)}</Text>
           </View>
-        </View>
 
-        {/* Controls */}
-        <View style={styles.controls}>
-          <TouchableOpacity onPress={playPrevious}>
-            <Ionicons name="play-skip-back" size={32} color="rgba(255,255,255,0.8)" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={skipBackward}>
-            <Ionicons name="play-back" size={28} color="rgba(255,255,255,0.7)" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.playBtn} onPress={togglePlay}>
-            <Ionicons name={isPlaying ? 'pause' : 'play'} size={34} color={COLORS.primary} />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={skipForward}>
-            <Ionicons name="play-forward" size={28} color="rgba(255,255,255,0.7)" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={playNext}>
-            <Ionicons name="play-skip-forward" size={32} color="rgba(255,255,255,0.8)" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Lyrics toggle */}
-        {song.lyrics ? (
-          <View style={styles.lyricsSection}>
-            <TouchableOpacity
-              style={styles.lyricsToggle}
-              onPress={() => setShowLyrics(!showLyrics)}
-            >
-              <Text style={styles.lyricsToggleText}>
-                {showLyrics ? 'Masquer les paroles' : 'Afficher les paroles'}
-              </Text>
-              <Ionicons
-                name={showLyrics ? 'chevron-up' : 'chevron-down'}
-                size={16}
-                color="rgba(255,255,255,0.7)"
-              />
+          <View style={styles.controls}>
+            <TouchableOpacity onPress={toggleShuffle}>
+              <Ionicons name="shuffle" size={24} color={shuffle ? COLORS.gold : 'rgba(255,255,255,0.6)'} />
             </TouchableOpacity>
-            {showLyrics && (
-              <View style={styles.lyricsBox}>
-                <Text style={styles.lyricsText}>{song.lyrics}</Text>
-              </View>
-            )}
+            <TouchableOpacity onPress={playPrevious}>
+              <Ionicons name="play-skip-back" size={30} color={COLORS.white} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.playBtn} onPress={togglePlay} activeOpacity={0.85}>
+              <Ionicons name={isLoading ? 'hourglass' : isPlaying ? 'pause' : 'play'} size={34} color={COLORS.primaryDark} style={{ marginLeft: isPlaying ? 0 : 3 }} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={playNext}>
+              <Ionicons name="play-skip-forward" size={30} color={COLORS.white} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={cycleRepeat}>
+              <Ionicons name={repeat === 'one' ? 'repeat' : 'repeat'} size={24} color={repeat === 'off' ? 'rgba(255,255,255,0.6)' : COLORS.gold} />
+              {repeat === 'one' && <Text style={styles.repeatOne}>1</Text>}
+            </TouchableOpacity>
           </View>
-        ) : null}
-      </ScrollView>
-    </SafeAreaView>
+
+          <View style={styles.secondary}>
+            <TouchableOpacity style={styles.pill} onPress={skipBackward}>
+              <Ionicons name="play-back" size={14} color={COLORS.white} />
+              <Text style={styles.pillText}>15 s</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.pill, showLyrics && { backgroundColor: COLORS.gold }]} onPress={() => setShowLyrics(v => !v)}>
+              <Ionicons name="document-text" size={14} color={showLyrics ? COLORS.primaryDark : COLORS.white} />
+              <Text style={[styles.pillText, showLyrics && { color: COLORS.primaryDark }]}>Paroles</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.pill} onPress={skipForward}>
+              <Text style={styles.pillText}>15 s</Text>
+              <Ionicons name="play-forward" size={14} color={COLORS.white} />
+            </TouchableOpacity>
+          </View>
+
+          {showLyrics && (
+            <View style={styles.lyricsBox}>
+              {song.lyrics ? (
+                <Text style={styles.lyrics}>{song.lyrics}</Text>
+              ) : (
+                <View style={{ alignItems: 'center' }}>
+                  <Text style={styles.lyrics}>Pas de paroles enregistrées pour ce chant.</Text>
+                  <TouchableOpacity style={[styles.pill, { marginTop: 14 }]} onPress={() => openExternal('google', song.title)}>
+                    <Ionicons name="logo-google" size={14} color={COLORS.white} />
+                    <Text style={styles.pillText}>Chercher les paroles</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.primary },
-  topBar: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm, paddingBottom: SPACING.md,
-  },
-  topLabel: { fontSize: 12, fontWeight: '500', color: 'rgba(255,255,255,0.7)', letterSpacing: 1 },
-  content: { paddingHorizontal: SPACING.lg, paddingBottom: 40 },
-  artContainer: { alignItems: 'center', marginVertical: 32 },
-  art: {
-    width: width - 80, height: width - 80,
-    borderRadius: RADIUS.xl, backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  artEmoji: { fontSize: 80 },
-  infoRow: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    marginBottom: 24,
-  },
-  infoText: { flex: 1, marginRight: 12 },
-  songTitle: { fontSize: 22, fontWeight: '600', color: COLORS.white },
-  songArtist: { fontSize: 15, color: 'rgba(255,255,255,0.65)', marginTop: 4 },
-  sliderContainer: { marginBottom: 8 },
-  timeRow: {
-    flexDirection: 'row', justifyContent: 'space-between', marginTop: -4,
-  },
-  timeText: { fontSize: 12, color: 'rgba(255,255,255,0.6)' },
-  controls: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    marginVertical: 24,
-  },
-  playBtn: {
-    width: 64, height: 64, borderRadius: 32,
-    backgroundColor: COLORS.white,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  lyricsSection: { marginTop: 8 },
-  lyricsToggle: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    paddingVertical: 12,
-  },
-  lyricsToggleText: { fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  lyricsBox: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderRadius: RADIUS.lg, padding: 16, marginTop: 8,
-  },
-  lyricsText: {
-    fontSize: 15, color: 'rgba(255,255,255,0.9)',
-    lineHeight: 26, textAlign: 'center',
-  },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SPACING.lg, paddingTop: SPACING.md },
+  topLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 11, letterSpacing: 2 },
+  content: { paddingHorizontal: SPACING.xl, paddingBottom: 40 },
+  artWrap: { alignItems: 'center', marginTop: SPACING.xl },
+  art: { width: 260, height: 260, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+  artInner: { alignItems: 'center' },
+  cross: { fontSize: 84, color: COLORS.gold, marginTop: 4 },
+  artLabel: { color: 'rgba(255,255,255,0.7)', letterSpacing: 3, fontSize: 11, marginTop: 6 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', marginTop: SPACING.xl, gap: 12 },
+  title: { color: COLORS.white, fontSize: 22, fontWeight: '800' },
+  artist: { color: 'rgba(255,255,255,0.7)', fontSize: 15, marginTop: 4 },
+  timeRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },
+  time: { color: 'rgba(255,255,255,0.65)', fontSize: 12 },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18 },
+  playBtn: { width: 72, height: 72, borderRadius: 36, backgroundColor: COLORS.gold, alignItems: 'center', justifyContent: 'center' },
+  repeatOne: { position: 'absolute', right: -2, top: -4, fontSize: 10, color: COLORS.gold, fontWeight: '800' },
+  secondary: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 26 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.full },
+  pillText: { color: COLORS.white, fontSize: 13, fontWeight: '600' },
+  lyricsBox: { marginTop: SPACING.xl, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: RADIUS.xl, padding: SPACING.xl },
+  lyrics: { color: COLORS.white, fontSize: 17, lineHeight: 28, textAlign: 'center' },
 });

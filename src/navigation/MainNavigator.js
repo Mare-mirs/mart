@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../utils/theme';
 
 import HomeScreen from '../screens/HomeScreen';
-import CategoriesScreen from '../screens/CategoriesScreen';
+import DiscoverScreen from '../screens/DiscoverScreen';
 import AddSongScreen from '../screens/AddSongScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -30,15 +30,15 @@ function TabsWithPlayer() {
             backgroundColor: COLORS.surface,
             borderTopColor: COLORS.border,
             borderTopWidth: 0.5,
-            paddingBottom: 4,
-            paddingTop: 4,
-            height: currentSong ? 56 : 60,
+            paddingBottom: 6,
+            paddingTop: 6,
+            height: 60,
           },
           tabBarLabelStyle: { fontSize: 10, marginTop: 2 },
           tabBarIcon: ({ color, size }) => {
             const icons = {
               Accueil: 'home',
-              Catégories: 'grid',
+              Découvrir: 'cloud-download',
               Ajouter: 'add-circle',
               Favoris: 'heart',
               Profil: 'person',
@@ -48,7 +48,7 @@ function TabsWithPlayer() {
         })}
       >
         <Tab.Screen name="Accueil" component={HomeScreen} />
-        <Tab.Screen name="Catégories" component={CategoriesScreen} />
+        <Tab.Screen name="Découvrir" component={DiscoverScreen} />
         <Tab.Screen name="Ajouter" component={AddSongScreen} />
         <Tab.Screen name="Favoris" component={FavoritesScreen} />
         <Tab.Screen name="Profil" component={ProfileScreen} />
