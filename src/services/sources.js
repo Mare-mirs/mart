@@ -163,3 +163,28 @@ export async function searchYouTube(query = '') {
     thumb: it.snippet.thumbnails?.medium?.url || it.snippet.thumbnails?.default?.url,
   }));
 }
+
+// Recherche à plat (comme Spotify) : on récupère directement les pistes des meilleurs résultats.
+export async function searchArchiveTracks(query = '') {
+  const albums = (await searchArchive(query)).slice(0, 8);
+  const settled = await Promise.allSettled(albums.map(a => getArchiveTracks(a)));
+  const out = [];
+  settled.forEach((r, i) => {
+    if (r.status === 'fulfilled') {
+      r.value.slice(0, 12).forEach(t => out.push({ ...t, album: albums[i].title }));
+    }
+  });
+  return out;
+}
+
+export async function searchAll(query = '') {
+  const [cat, jam, arc] = await Promise.allSettled([
+    fetchCatalog(query), searchJamendo(query), searchArchiveTracks(query),
+  ]);
+  const list = [cat, jam, arc].flatMap(r => (r.status === 'fulfilled' ? r.value : []));
+  if (list.length === 0) {
+    const failed = [cat, jam, arc].find(r => r.status === 'rejected');
+    if (failed && [cat, arc].every(r => r.status === 'rejected')) throw failed.reason;
+  }
+  return list;
+}

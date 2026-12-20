@@ -16,7 +16,7 @@ export default function ProfileScreen() {
 
   const menuItems = [
     { icon: 'information-circle-outline', label: 'À propos de Gloria', onPress: () => Alert.alert('Gloria', 'Application de musique catholique.\nVersion 1.1.0\n\nConservez vos cantiques, psaumes et chants liturgiques.') },
-    { icon: 'help-circle-outline', label: 'Aide', onPress: () => Alert.alert('Aide', 'Onglet Découvrir : cherchez des chants en ligne, écoutez-les en streaming, puis touchez le nuage pour les télécharger et les écouter hors ligne.\nOnglet + : importez vos propres fichiers MP3/AAC.') },
+    { icon: 'help-circle-outline', label: 'Aide', onPress: () => Alert.alert('Aide', 'Onglet Découvrir : cherchez, écoutez puis touchez le nuage pour télécharger. Le bouton Web ouvre un navigateur intégré : touchez un lien MP3 ou la bannière dorée pour télécharger dans Gloria.\nOnglet + : importez vos propres fichiers MP3/AAC.') },
   ];
 
   return (

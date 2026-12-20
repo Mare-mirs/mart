@@ -7,7 +7,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { COLORS, SPACING, RADIUS, CATEGORY_STYLE } from '../utils/theme';
 import { usePlayer } from '../store/PlayerContext';
 import { useLibrary } from '../store/LibraryContext';
-import { openExternal } from '../services/links';
+import { EXTERNAL } from '../services/links';
 
 function formatTime(ms) {
   const s = Math.floor((ms || 0) / 1000);
@@ -27,6 +27,8 @@ export default function SongDetailScreen() {
   const song = songs.find(s => s.id === songId) || currentSong;
   if (!song) return null;
   const cat = CATEGORY_STYLE[song.category] || CATEGORY_STYLE.autre;
+  const lyricsUrl = EXTERNAL.find(e => e.id === 'google').url(song.title);
+  const openBrowser = () => navigation.navigate('Navigateur', { url: lyricsUrl, q: song.title });
   const inLibrary = !!songs.find(s => s.id === song.id);
 
   return (
@@ -37,7 +39,7 @@ export default function SongDetailScreen() {
             <Ionicons name="chevron-down" size={30} color={COLORS.white} />
           </TouchableOpacity>
           <Text style={styles.topLabel}>EN COURS DE LECTURE</Text>
-          <TouchableOpacity onPress={() => openExternal('google', song.title)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+          <TouchableOpacity onPress={openBrowser} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <Ionicons name="search" size={22} color={COLORS.white} />
           </TouchableOpacity>
         </View>
@@ -123,7 +125,7 @@ export default function SongDetailScreen() {
               ) : (
                 <View style={{ alignItems: 'center' }}>
                   <Text style={styles.lyrics}>Pas de paroles enregistrées pour ce chant.</Text>
-                  <TouchableOpacity style={[styles.pill, { marginTop: 14 }]} onPress={() => openExternal('google', song.title)}>
+                  <TouchableOpacity style={[styles.pill, { marginTop: 14 }]} onPress={openBrowser}>
                     <Ionicons name="logo-google" size={14} color={COLORS.white} />
                     <Text style={styles.pillText}>Chercher les paroles</Text>
                   </TouchableOpacity>

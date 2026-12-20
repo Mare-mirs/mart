@@ -11,6 +11,7 @@ import AddSongScreen from '../screens/AddSongScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SongDetailScreen from '../screens/SongDetailScreen';
+import BrowserScreen from '../screens/BrowserScreen';
 import MiniPlayer from '../components/MiniPlayer';
 import { usePlayer } from '../store/PlayerContext';
 
@@ -67,6 +68,7 @@ export default function MainNavigator() {
         component={SongDetailScreen}
         options={{ presentation: 'modal' }}
       />
+      <Stack.Screen name="Navigateur" component={BrowserScreen} />
     </Stack.Navigator>
   );
 }

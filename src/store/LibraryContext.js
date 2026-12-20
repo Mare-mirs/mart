@@ -101,9 +101,10 @@ export function LibraryProvider({ children }) {
     if (downloads[sid] !== undefined) return null;
     setDownloads(d => ({ ...d, [sid]: 0 }));
     const safe = (item.title || 'chant').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 40);
-    const dest = SONGS_DIR + Date.now() + '_' + safe + '.mp3';
+    const ext = ((item.remoteUrl.match(/\.(mp3|m4a|aac|ogg|wav)(\?|#|$)/i) || [])[1] || 'mp3').toLowerCase();
+    const dest = SONGS_DIR + Date.now() + '_' + safe + '.' + ext;
     try {
-      const dl = FileSystem.createDownloadResumable(item.remoteUrl, dest, {}, p => {
+      const dl = FileSystem.createDownloadResumable(item.remoteUrl, dest, { headers: item.headers || {} }, p => {
         if (p.totalBytesExpectedToWrite > 0) {
           setDownloads(d => ({ ...d, [sid]: p.totalBytesWritten / p.totalBytesExpectedToWrite }));
         }
